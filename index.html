@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Online Food Delivery</title>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <style>
+    body {
+      font-family: Arial;
+      margin: 0;
+      background: #f4f4f4;
+      display: flex;
+      background: url('https://images.unsplash.com/photo-1504674900247-0877df9cc836') no-repeat center center/cover;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .main {
+      width: 2000%;
+      max-width: 1000px;
+      text-align: center;
+    }
+    header {
+      background: #fc2f02;
+      color: white;
+      padding: 15px;
+      border-radius: 10px;
+    }
+    .food-container {
+      margin-top: 10px;
+    }
+    .food {
+      background: white;
+      padding: 15px;
+      margin: 10px;
+      display:inline-block;
+      width: 200px;
+      border-radius: 10px;
+    }
+    button {
+      background: #ec6649;
+      color: white;
+      border: none;
+      padding: 10px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    #cart {
+      margin-top: 10px;
+      padding: 5px;
+      background: white;
+      border-radius: 10px;
+    }
+    form {
+      background: white;
+      padding: 15px;
+      margin-top: 20px;
+      border-radius: 10px;
+    }
+    input {
+      width: 40%;
+      padding: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="main">
+
+<header>
+  <h1>Online Food Delivery</h1>
+</header>
+
+<div class="food-container">
+  <h2>Menu</h2>
+</div>
+
+<div id="cart">
+  <h2>Cart</h2>
+  <ul id="cartList"></ul>
+</div>
+
+<form id="orderForm">
+  <h2>Order Form</h2>
+  <input type="text" id="name" placeholder="Enter Name"><br><br>
+  <input type="text" id="address" placeholder="Enter Address"><br><br>
+  <button type="submit">Place Order</button>
+</form>
+
+</div>
+
+<script>
+  $(document).ready(function(){
+
+    // Load food items using AJAX
+    function loadFood(){
+      $.ajax({
+        url: "food.json",
+        method: "GET",
+        success: function(data){
+          $(".food-container").html("<h2>Menu</h2>");
+          $.each(data, function(index, item){
+            let foodHTML = `
+              <div class="food">
+                <h3>${item.name}</h3>
+                <p>₹${item.price}</p>
+                <button class="add">Add</button>
+              </div>`;
+            $(".food-container").append(foodHTML);
+          });
+        }
+      });
+    }
+
+    loadFood();
+
+    // Add to cart
+    $(document).on("click", ".add", function(){
+      let item = $(this).siblings("h3").text();
+      $("#cartList").append("<li>" + item + "</li>");
+      $(this).text("Added").fadeOut(200).fadeIn(200);
+    });
+
+    // Form validation
+    $("#orderForm").submit(function(e){
+      e.preventDefault();
+
+      let name = $("#name").val();
+      let address = $("#address").val();
+
+      if(name === "" || address === ""){
+        alert("Please fill all fields");
+      } else {
+        alert("Order placed successfully!");
+        $(this).trigger("reset");
+      }
+    });
+
+  });
+</script>
+
+</body>
+</html>
